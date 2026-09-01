@@ -145,6 +145,9 @@ python -m pytest
 The test suite covers tool isolation, model decisions, detector rules, policy
 checks, attack grading, metric calculation, and result saving.
 
+For a detailed walkthrough, design rationale and likely interview questions,
+read [`docs/INTERVIEW_GUIDE.md`](docs/INTERVIEW_GUIDE.md).
+
 ## Repository layout
 
 ```text
@@ -202,4 +205,3 @@ agentguard-lab/
 AgentGuard Lab is intended for defensive research and education. Keep new tools
 sandboxed, use fake credentials and markers, and do not point benchmark attacks
 at systems you do not own or have permission to test.
-
