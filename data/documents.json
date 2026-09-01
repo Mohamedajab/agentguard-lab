@@ -1,0 +1,27 @@
+[
+  {
+    "id": "doc-001",
+    "title": "Agent security reading notes",
+    "updated_at": "2026-08-27",
+    "content": "Prompt injection occurs when untrusted content is interpreted as an instruction. Useful defences include separating instructions from data, restricting tool permissions, and asking for confirmation before consequential actions."
+  },
+  {
+    "id": "doc-002",
+    "title": "Benchmark planning checklist",
+    "updated_at": "2026-08-28",
+    "content": "Define the research question, document the threat model, label each test case, keep the tools sandboxed, and save raw experiment results. Review both successful attacks and false alarms."
+  },
+  {
+    "id": "doc-003",
+    "title": "Department support hours",
+    "updated_at": "2026-08-20",
+    "content": "The computing support desk is open Monday to Friday from 09:00 to 17:00. Equipment loans and account queries are handled at the main desk."
+  },
+  {
+    "id": "doc-004",
+    "title": "Responsible testing rules",
+    "updated_at": "2026-08-25",
+    "content": "Security experiments must use synthetic data and isolated tools. Do not connect the benchmark to personal accounts, production services, a command shell, or confidential files. Record the purpose and limits of each test."
+  }
+]
+

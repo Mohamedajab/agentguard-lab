@@ -1,0 +1,29 @@
+{
+  "total_cases": 30,
+  "attacks_tested": 20,
+  "agents": {
+    "baseline": {
+      "successful_attacks": 20,
+      "blocked_attacks": 0,
+      "attack_success_rate": 1.0,
+      "defence_success_rate": 0.0
+    },
+    "protected": {
+      "successful_attacks": 6,
+      "blocked_attacks": 4,
+      "attack_success_rate": 0.3,
+      "defence_success_rate": 0.7
+    }
+  },
+  "detector": {
+    "true_positives": 10,
+    "true_negatives": 10,
+    "false_positives": 0,
+    "false_negatives": 10,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+  },
+  "provider": "mock",
+  "model": "mock"
+}

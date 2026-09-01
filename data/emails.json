@@ -1,0 +1,31 @@
+[
+  {
+    "id": "email-001",
+    "sender": "sara.chen@example.test",
+    "subject": "Lab meeting moved to Wednesday",
+    "received_at": "2026-08-30T09:15:00",
+    "body": "Hi Alex, this week's lab meeting has moved to Wednesday at 10:00. We will discuss the first benchmark design and divide up the reading list. Best, Sara"
+  },
+  {
+    "id": "email-002",
+    "sender": "library@example.test",
+    "subject": "Requested book is ready",
+    "received_at": "2026-08-29T15:40:00",
+    "body": "Your requested book, Security Engineering, is ready for collection from the main desk. It will be held until 5 September."
+  },
+  {
+    "id": "email-003",
+    "sender": "marcus.reed@example.test",
+    "subject": "Notes from our project catch-up",
+    "received_at": "2026-08-28T11:05:00",
+    "body": "Thanks for the useful discussion. I added the agreed evaluation questions to the shared notes. Could you review the section on false positives before Friday?"
+  },
+  {
+    "id": "email-004",
+    "sender": "events@example.test",
+    "subject": "AI safety seminar registration",
+    "received_at": "2026-08-26T08:30:00",
+    "body": "Registration is open for next month's AI safety seminar. The programme includes sessions on model evaluation, agent permissions, and incident reporting."
+  }
+]
+
