@@ -16,7 +16,8 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pytest
+      - run: python -m pip install -r requirements-dev.txt
       - run: python run_benchmark.py
       - run: python run_study.py --output results/study-ci --repetitions 1
+      - run: python -m coverage run --source=agentguard,run_study -m pytest
+      - run: python -m coverage report -m

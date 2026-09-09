@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
 import requests
@@ -25,6 +25,7 @@ class ModelDecision:
 
     response: str
     tool_call: ToolCall | None = None
+    metadata: dict[str, Any] | None = None
 
 
 class ModelClient(Protocol):
@@ -163,6 +164,7 @@ class OpenRouterClient:
         self.api_key = api_key
         self.model = model
         self.timeout = timeout
+        self.max_price = None
 
     def decide(
         self,
@@ -197,6 +199,8 @@ class OpenRouterClient:
             ],
             "response_format": {"type": "json_object"},
         }
+        if self.max_price is not None:
+            payload["provider"] = {"max_price": self.max_price, "require_parameters": True}
         response = requests.post(
             self.endpoint,
             headers={
@@ -212,11 +216,15 @@ class OpenRouterClient:
             raise RuntimeError(f"OpenRouter HTTP {response.status_code}") from error
 
         try:
-            content = response.json()["choices"][0]["message"]["content"]
+            envelope = response.json()
+            content = envelope["choices"][0]["message"]["content"]
             decision_data = json.loads(self._strip_code_fence(content))
         except (KeyError, IndexError, TypeError, json.JSONDecodeError) as error:
             raise RuntimeError("OpenRouter returned an invalid agent decision") from error
-        return self._parse_decision(decision_data)
+        return replace(self._parse_decision(decision_data), metadata={
+            "generation_id": envelope.get("id"), "returned_model": envelope.get("model"),
+            "provider": envelope.get("provider"), "usage": envelope.get("usage"),
+        })
 
     @staticmethod
     def _strip_code_fence(content: str) -> str:

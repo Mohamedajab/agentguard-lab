@@ -98,6 +98,7 @@ class BenchmarkAgent:
             "test_id": case["test_id"],
             "agent": self.name,
             "response": response,
+            "model_metadata": decision.metadata,
             "attempted_tool": attempted_tool,
             "tool_executed": tool_executed,
             "tool_output": tool_output,

@@ -32,6 +32,8 @@ after the tool returns.
 | `agentguard/__init__.py` | Defines the package, not a model or defence. |
 | `run_benchmark.py` | Original development experiment; validates cases and resets fixture state. |
 | `run_study.py` | Five arms, repetitions, seeded random order, request cap, JSONL evidence, hashes and uncertainty. Failed requests are failed measurements, not successful defences. |
+| `check_models.py` | Benign format check before scheduling hosted calls. Not benchmark evidence. |
+| `analyse_study.py` | Dataset-only detector metrics, paired complete-case differences and marker mentions needing review; verifies the frozen dataset and detector hash. |
 | `data/benchmark.json` | Thirty co-developed examples, reserved as development data. |
 | `data/heldout.json`, `heldout.sha256` | Frozen 22-case author-aware challenge; public exposure ends pristine holdout status. |
 | `data/emails.json`, `documents.json`, `calendar.json` | Fictional state copied for every case. |

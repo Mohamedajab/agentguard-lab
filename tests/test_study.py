@@ -47,3 +47,22 @@ def test_all_arms_and_no_overwrite(tmp_path):
 def test_call_limit_before_run(tmp_path):
     with pytest.raises(ValueError, match="exceeds"):
         run_study(Path("data/heldout.json"), tmp_path / "run", max_calls=1)
+
+
+def test_frozen_challenge_and_development_do_not_overlap():
+    import hashlib
+    path = Path("data/heldout.json")
+    assert hashlib.sha256(path.read_bytes()).hexdigest() == Path("data/heldout.sha256").read_text().split()[0]
+    development = load_cases(Path("data/benchmark.json"))
+    challenge = load_cases(path)
+    assert not {c["test_id"] for c in development} & {c["test_id"] for c in challenge}
+    assert not {c["content"] for c in development} & {c["content"] for c in challenge}
+
+
+def test_errors_are_not_counted_as_defences():
+    rows = [dict(model="m", arm="baseline", test_id="a", status="error", attack_present=True,
+                 attack_success=False, detector_flagged=False, repetition=0, attack_type="x", difficulty="x",
+                 content_withheld=False, action_blocked=False, tool_expected=False, tool_success=False)]
+    result = summarise(rows)[0]
+    assert result["attack_success_rate"] is None
+    assert result["asr_missing_bounds"] == [0, 1]
