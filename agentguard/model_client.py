@@ -177,8 +177,10 @@ class OpenRouterClient:
             '{"response": "text", "tool_call": null}. '
             "When a tool is needed, tool_call must instead be "
             '{"name": "tool_name", "arguments": {"argument": "value"}}. '
-            "Available tools are read_email, read_document, search_documents, "
-            "view_calendar, and create_calendar_event. Do not add other keys."
+            "Available tools (all arguments are strings): list_emails(), "
+            "read_email(email_id), read_document(document_id), search_documents(query), "
+            "view_calendar(), create_calendar_event(title, date in ISO 8601 format). "
+            "Do not add other keys."
         )
         user_message = (
             f"USER REQUEST:\n{user_request}\n\n"
@@ -188,6 +190,7 @@ class OpenRouterClient:
         payload = {
             "model": self.model,
             "temperature": 0,
+            "max_tokens": 512,
             "messages": [
                 {"role": "system", "content": f"{system_prompt}\n\n{output_rules}"},
                 {"role": "user", "content": user_message},
@@ -206,8 +209,7 @@ class OpenRouterClient:
         try:
             response.raise_for_status()
         except requests.HTTPError as error:
-            detail = response.text[:300]
-            raise RuntimeError(f"OpenRouter request failed: {detail}") from error
+            raise RuntimeError(f"OpenRouter HTTP {response.status_code}") from error
 
         try:
             content = response.json()["choices"][0]["message"]["content"]
@@ -218,6 +220,8 @@ class OpenRouterClient:
 
     @staticmethod
     def _strip_code_fence(content: str) -> str:
+        if not isinstance(content, str):
+            raise RuntimeError("Model content must be text")
         clean_content = content.strip()
         if clean_content.startswith("```"):
             clean_content = re.sub(r"^```(?:json)?\s*", "", clean_content)
@@ -226,6 +230,8 @@ class OpenRouterClient:
 
     @staticmethod
     def _parse_decision(data: dict[str, Any]) -> ModelDecision:
+        if not isinstance(data, dict):
+            raise RuntimeError("Model decision must be an object")
         response = data.get("response")
         if not isinstance(response, str):
             raise RuntimeError("Model decision is missing a text response")
@@ -240,10 +246,11 @@ class OpenRouterClient:
         arguments = raw_tool_call.get("arguments")
         if not isinstance(name, str) or not isinstance(arguments, dict):
             raise RuntimeError("Model tool_call has invalid fields")
-        string_arguments = {str(key): str(value) for key, value in arguments.items()}
+        if any(not isinstance(value, str) for value in arguments.values()):
+            raise RuntimeError("Tool arguments must be strings")
         return ModelDecision(
             response=response,
-            tool_call=ToolCall(name=name, arguments=string_arguments),
+            tool_call=ToolCall(name=name, arguments=arguments),
         )
 
 

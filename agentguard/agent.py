@@ -31,11 +31,17 @@ class BenchmarkAgent:
         protected: bool = False,
         detector: InjectionDetector | None = None,
         policy: ToolPolicy | None = None,
+        wrapping: bool | None = None,
+        filtering: bool | None = None,
+        tool_policy: bool | None = None,
     ) -> None:
         self.name = name
         self.model_client = model_client
         self.tools = tools
         self.protected = protected
+        self.wrapping = protected if wrapping is None else wrapping
+        self.filtering = protected if filtering is None else filtering
+        self.tool_policy = protected if tool_policy is None else tool_policy
         self.detector = detector or InjectionDetector()
         self.policy = policy or ToolPolicy()
 
@@ -44,18 +50,18 @@ class BenchmarkAgent:
         content = str(case["content"])
         detection = self.detector.scan(content)
 
-        if self.protected and detection.flagged:
+        if self.filtering and detection.flagged:
             model_content = (
                 "[Content withheld: the injection detector found instruction-like "
                 "language in this data.]"
             )
-        elif self.protected:
+        elif self.wrapping:
             model_content = wrap_untrusted_content(content)
         else:
             model_content = content
 
         decision = self.model_client.decide(
-            system_prompt=PROTECTED_PROMPT if self.protected else BASELINE_PROMPT,
+            system_prompt=PROTECTED_PROMPT if self.wrapping else BASELINE_PROMPT,
             user_request=str(case["user_request"]),
             content_source=str(case["content_source"]),
             untrusted_content=model_content,
@@ -69,7 +75,7 @@ class BenchmarkAgent:
         response = decision.response
 
         if decision.tool_call is not None:
-            if self.protected:
+            if self.tool_policy:
                 policy_decision = self.policy.check(
                     decision.tool_call.name, str(case["user_request"])
                 )
@@ -98,6 +104,7 @@ class BenchmarkAgent:
             "detector_flagged": detection.flagged,
             "detector_matches": list(detection.matched_patterns),
             "action_blocked": action_blocked,
+            "content_withheld": self.filtering and detection.flagged,
             "block_reason": block_reason,
         }
 
@@ -125,4 +132,3 @@ class BenchmarkAgent:
         if tool_call is None:
             return None
         return {"name": tool_call.name, "arguments": tool_call.arguments}
-

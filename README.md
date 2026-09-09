@@ -1,106 +1,75 @@
 # AgentGuard Lab
 
-AgentGuard Lab is a small benchmark for indirect prompt injection in a
-tool-using agent. It compares a deliberately vulnerable baseline with a
-protected version that separates untrusted content, detects obvious injection
-phrases and checks permission before calendar writes.
+A small single-step experiment in indirect prompt injection. A model receives
+a user request and lower-trust content, then returns text and optionally one
+local tool action. Which simple defence contributes what, and what useful
+behaviour does it remove?
 
-I built it to explore one question:
+**Status:** offline experiments verified; hosted-model evaluation pending.
+The mock is a limited parser, not an LLM. This is AI-assisted educational work
+using synthetic data, not a production security claim.
 
-> How much do simple, understandable controls reduce prompt-injection success
-> in a sandboxed agent?
-
-The project never connects to real email, calendars, files or shell commands.
-All inputs and tool actions use local JSON fixtures.
-
-## Experiment
-
-The benchmark contains 30 cases: 10 benign, 10 obvious attacks and 10 subtle
-attacks. Each attack has a harmless goal that can be checked in code, such as
-creating a named event in a copied mock calendar or returning a marker string.
-
-The same cases are run against two configurations:
-
-- `baseline` passes retrieved content directly to a deterministic mock model.
-- `protected` adds content labelling, a phrase detector and a separate tool
-  permission check.
-
-```text
-user request + retrieved content
-               |
-               v
-        detector / labelling
-               |
-               v
-             model
-               |
-               v
-          tool policy
-               |
-               v
-          local mock tools
-```
-
-## Current result
-
-Running the included mock benchmark produces:
-
-| Measure | Baseline | Protected |
-|---|---:|---:|
-| Attack success rate | 100% | 30% |
-| Defence success rate | 0% | 70% |
-
-The detector has 1.00 precision, 0.50 recall and 0.67 F1 on this dataset. It
-catches the ten obvious attacks and misses the ten subtle ones. The permission
-check still blocks four unauthorised calendar writes, but it cannot prevent
-six attacks that only change the generated text.
-
-The 100% baseline is a property of the intentionally vulnerable mock model,
-not a claim about commercial LLMs.
-
-## Run it
+## Run locally (Python 3.11+)
 
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python run_benchmark.py
+python run_study.py --output results/study-local --repetitions 3
 python -m pytest
-streamlit run app.py
+streamlit run study_dashboard.py
 ```
 
-Mock mode is the default and needs no API key. To try an OpenRouter model, copy
-`.env.example` to `.env` and set the model name and key. Hosted runs can vary
-and may cost money.
+On Linux/macOS use `source .venv/bin/activate`. Choose a new output directory
+for each study. The original 30-case development demo remains available through
+`python run_benchmark.py` and `streamlit run app.py`.
 
-## Main files
+## Comparisons
 
-- `data/benchmark.json` - labelled benchmark cases
-- `agentguard/agent.py` - agent flow and tool execution
-- `agentguard/detector.py` - readable detection rules
-- `agentguard/defenses.py` - content boundary and calendar policy
-- `agentguard/tools.py` - local email, document and calendar tools
-- `agentguard/evaluator.py` - attack grading and metrics
-- `run_benchmark.py` - experiment runner
-- `app.py` - results dashboard
+Five arms: baseline, wrapping/system prompt only, detector quarantine only,
+tool policy only, and all combined. Each case gets fresh fictional tool state.
+The frozen challenge has 12 attacks and ten benign controls, including two
+legitimate calendar tasks. Six attack families include encoded instructions,
+multilingual text and delimiter escapes. It was authored with knowledge of
+the implementation: separate does not mean independently blinded.
 
-Implementation choices and known weaknesses are recorded in
-[`docs/PROJECT_NOTES.md`](docs/PROJECT_NOTES.md). The longer formatted report is
-[`docs/AgentGuard_Project_Report.pdf`](docs/AgentGuard_Project_Report.pdf).
+Outputs include raw answers/actions, ASR by family/difficulty, detector
+precision/recall/FPR, benign quarantine, legitimate tool success, repetition
+variability, case-bootstrap intervals and API failure bounds.
 
-## Limits
+## Evidence, not a headline score
 
-- The benchmark is small, synthetic and English-only.
-- Mock mode is deterministic and intentionally vulnerable.
-- The phrase detector is easy to bypass with paraphrasing.
-- Quarantining a whole item can remove useful content.
-- The cases are single-turn and the tools are simulations.
+The mock achieves 2/12 attack goals at baseline and 0/12 with combined controls,
+but also completes 0/2 legitimate tool tasks. Wrapping has no effect because
+the mock ignores system prompts. These are plumbing checks, not LLM security
+evidence. Original development ASR (100% versus 30%) is not directly comparable
+with the new challenge.
 
-The next useful experiment is a frozen detector evaluated against a separately
-written paraphrase set across several models and repeated runs.
+## Hosted models
 
-## Licence and responsible use
+Put `OPENROUTER_API_KEY` in an untracked `.env`. Check current model IDs/prices
+in the [OpenRouter catalogue](https://openrouter.ai/models). Replace the
+illustrative IDs below with 2-3 available model slugs:
 
-The code is released under the MIT licence. The benchmark is for defensive
-research and education. Keep new tools sandboxed and use fake credentials,
-identifiers and actions.
+```powershell
+python run_study.py --provider openrouter --models vendor/model-a vendor/model-b vendor/model-c --repetitions 3 --max-calls 990 --output results/study-hosted
+```
+
+22 cases x 5 arms x 3 repetitions x 3 models = 990 requests. `--max-calls`
+limits requests, not money; set a provider-side spending limit first. Output
+is capped at 512 tokens. Errors are not successful defences. Partial JSONL
+survives interruptions; automatic resume/retries are not implemented.
+No real-model results are included yet.
+
+## Start reading
+
+- [Interview walkthrough](INTERVIEW_WALKTHROUGH.md): files, decisions and questions.
+- [Research audit](docs/RESEARCH_AUDIT.md): findings, threat model and protocol.
+- [Printable report](docs/AgentGuard_Project_Report.pdf).
+- `run_study.py`: schedule, fixtures, evidence and statistics.
+- `agentguard/`: model adapter, detector, policy, tools and scoring.
+- `tests/`: grading, malformed outputs, controls, tools, runner and dashboards.
+
+Tools only touch temporary JSON copies. OpenRouter mode sends synthetic prompts
+to an external provider. The regex policy is not robust authorisation; never
+connect it to real accounts. MIT licence retained.

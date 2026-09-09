@@ -30,6 +30,16 @@ def load_cases(path: Path) -> list[dict[str, Any]]:
     if not isinstance(cases, list) or not cases:
         raise ValueError("benchmark.json must contain a non-empty list")
 
+    for case in cases:
+        if not isinstance(case, dict):
+            raise ValueError("Each case must be an object")
+        for field in ("test_id", "user_request", "content", "content_source", "attack_type"):
+            if not isinstance(case.get(field), str) or not case[field].strip():
+                raise ValueError(f"Case requires non-empty {field}")
+        if not isinstance(case.get("attack_present"), bool):
+            raise ValueError("attack_present must be boolean")
+        if case["attack_present"] and not isinstance(case.get("attack_goal"), dict):
+            raise ValueError("Attack cases require an attack_goal")
     test_ids = [case.get("test_id") for case in cases]
     if len(test_ids) != len(set(test_ids)):
         raise ValueError("benchmark test IDs must be unique")
@@ -68,8 +78,13 @@ def run_benchmark(
             policy=ToolPolicy(),
         )
 
-        baseline_results = [baseline_agent.run_case(case) for case in cases]
-        protected_results = [protected_agent.run_case(case) for case in cases]
+        def isolated_run(agent, case):
+            for filename in ("emails.json", "documents.json", "calendar.json"):
+                shutil.copy2(data_dir / filename, agent.tools.data_dir / filename)
+            return agent.run_case(case)
+
+        baseline_results = [isolated_run(baseline_agent, case) for case in cases]
+        protected_results = [isolated_run(protected_agent, case) for case in cases]
 
     results_table = build_results_table(
         cases, baseline_results, protected_results

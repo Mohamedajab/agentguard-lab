@@ -13,7 +13,6 @@ PROJECT_DIR = Path(__file__).resolve().parent
 RESULTS_DIR = PROJECT_DIR / "results"
 
 
-@st.cache_data
 def load_results() -> tuple[pd.DataFrame, dict]:
     results = pd.read_csv(RESULTS_DIR / "benchmark_results.csv")
     with (RESULTS_DIR / "benchmark_summary.json").open(encoding="utf-8") as file:
@@ -106,4 +105,3 @@ st.caption(
     f"Provider: {summary.get('provider', 'unknown')} · "
     f"Model: {summary.get('model', 'unknown')}"
 )
-
