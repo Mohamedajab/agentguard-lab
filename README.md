@@ -148,6 +148,9 @@ checks, attack grading, metric calculation, and result saving.
 For a detailed walkthrough, design rationale and likely interview questions,
 read [`docs/INTERVIEW_GUIDE.md`](docs/INTERVIEW_GUIDE.md).
 
+A formatted project report is available at
+[`docs/AgentGuard_Project_Report.pdf`](docs/AgentGuard_Project_Report.pdf).
+
 ## Repository layout
 
 ```text
