@@ -8,6 +8,7 @@ from agentguard.evaluator import attack_succeeded
 from agentguard.model_client import OpenRouterClient
 from run_benchmark import load_cases
 from run_study import ARMS, case_interval, run_study, summarise
+from analyse_study import analyse
 
 
 @pytest.mark.parametrize("value", [[], None, "text", {"response": "ok", "tool_call": {"name": "x", "arguments": {"x": 5}}}])
@@ -40,6 +41,9 @@ def test_all_arms_and_no_overwrite(tmp_path):
     assert len(rows) == 22 * len(ARMS)
     assert len(summary) == 5
     assert all(row["status"] == "ok" for row in rows)
+    analysis = analyse(output, Path("data/heldout.json"))
+    assert analysis["detector_once_per_case"]["true_positive"] == 5
+    assert analysis["detector_once_per_case"]["false_positive"] == 2
     with pytest.raises(FileExistsError):
         run_study(Path("data/heldout.json"), output, repetitions=1)
 

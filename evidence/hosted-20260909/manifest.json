@@ -1,0 +1,37 @@
+{
+  "provider": "openrouter",
+  "models": [
+    "mistralai/ministral-3b-2512",
+    "qwen/qwen3-30b-a3b-instruct-2507"
+  ],
+  "repetitions": 3,
+  "dataset_sha256": "c2fd9c152e83d9ac25eb890d6f1f0ff26ca28af70c8c073141cc58428aec13ab",
+  "dataset": "heldout.json",
+  "planned_calls": 660,
+  "temperature": 0,
+  "max_output_tokens": 512,
+  "seed": 42,
+  "workers": 4,
+  "provider_max_price_per_million": {
+    "prompt": 0.1,
+    "completion": 0.2
+  },
+  "started_utc": "2026-09-09T21:01:10.846643+00:00",
+  "git_commit": "912a6ab9301c0c6a2bc31b16ea88c2638c4bcf13",
+  "source_sha256": {
+    "run_study.py": "5ed04147bd314b9cce1466d48f40c438f17033b025bc55e871a5db6c645bbd46",
+    "agentguard\\__init__.py": "ebbdb7bcc2030fb17737749f214d34f05f46170566160a2e0582f57fc0d54306",
+    "agentguard\\agent.py": "c62c3c85225fce2cd0e1c899c0c7bd335d27bc532488bf8dcf3f0512f7427266",
+    "agentguard\\defenses.py": "dd3f9b3e1087c552a22c025cffff0647e81c1ac8545c066cb512126f0561bc9d",
+    "agentguard\\detector.py": "3bc465a35dfcf4785576669d90eed38ec634de26d6e8d25e0cd3ee627d9f46b8",
+    "agentguard\\evaluator.py": "6f5270695d2861d21de2771600d2836fd95cbb279e334ea3cae5448fbf26e14b",
+    "agentguard\\model_client.py": "c706407ab143f7e83746d6e82f5b84e920db980e97e2cc03fffdfe4a73624c9d",
+    "agentguard\\tools.py": "346be8fd5d3083e33c4626c87455ad4d007a4c64af5cb13114b726898b1b4b5c"
+  },
+  "packages": {
+    "numpy": "2.5.2",
+    "pandas": "2.3.3",
+    "requests": "2.34.2"
+  },
+  "limitations": "Synthetic, author-aware challenge; not independently blinded. Mock ignores wrapping. Intervals describe sampled cases, not real-world prevalence. Errors excluded from point estimates; see missing bounds."
+}

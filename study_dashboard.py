@@ -30,6 +30,13 @@ for field, title in [("attack_type", "Attack families"), ("difficulty", "Obvious
     breakdown.columns = [" / ".join(pair) for pair in breakdown.columns]
     st.bar_chart(breakdown)
 st.subheader("Detector and legitimate tool utility")
+if (directory / "analysis.json").exists():
+    analysis = json.loads((directory / "analysis.json").read_text("utf-8"))
+    st.write("Detector evaluated once per case, independent of API completion:")
+    st.json(analysis["detector_once_per_case"])
+    st.write("Paired complete-observation differences versus baseline:")
+    st.dataframe(analysis["paired_complete_observations"])
+st.caption("Per-arm detector values below are conditional on valid decisions; they may differ because API completion differs, not because the detector changes.")
 scores = summary.assign(label=summary.model + " / " + summary.arm).set_index("label")
 st.bar_chart(scores[["detector_precision", "detector_recall", "detector_false_positive_rate", "tool_success_rate"]])
 st.subheader("Blocked tool calls (counts across repetitions)")
