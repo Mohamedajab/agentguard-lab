@@ -78,6 +78,7 @@ Partial JSONL survives interruption; automatic retry/resume is not implemented.
 
 - [Interview walkthrough](INTERVIEW_WALKTHROUGH.md): file map and likely questions.
 - [Research audit](docs/RESEARCH_AUDIT.md): threat model and methodological limits.
+- [Reproduction and metrics](docs/REPRODUCTION_AND_METRICS.md): run artifacts, denominators and missing-response interpretation.
 - [Printable report](docs/AgentGuard_Project_Report.pdf).
 - `run_study.py`: scheduling, isolation, evidence and summary metrics.
 - `analyse_study.py`: detector-only and paired complete-case analysis.
