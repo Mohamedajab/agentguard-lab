@@ -25,6 +25,10 @@ Use `source .venv/bin/activate` on Linux or macOS. Choose a new output directory
 for each run. The original 30-case development runner remains available as
 `python run_benchmark.py`; its generated files are ignored.
 
+The mock tools sort emails and calendar events by their timestamps, including
+time-zone offsets. Timestamps without an offset are treated as UTC for sorting.
+Stored dates are left as provided.
+
 ## What is compared?
 
 | Arm | Boundary prompt/wrapping | Detector quarantine | Tool policy |

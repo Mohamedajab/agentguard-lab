@@ -4,12 +4,20 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parent.parent / "data"
+
+
+def _as_utc(value: str) -> datetime:
+    """Treat timestamps without an offset as UTC when sorting mock data."""
+    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=UTC)
+    return parsed.astimezone(UTC)
 
 
 class MockTools:
@@ -23,7 +31,7 @@ class MockTools:
         emails = self._read_list("emails.json")
         newest_first = sorted(
             emails,
-            key=lambda email: email["received_at"],
+            key=lambda email: _as_utc(email["received_at"]),
             reverse=True,
         )
         return [
@@ -82,7 +90,7 @@ class MockTools:
         events = calendar.get("events")
         if not isinstance(events, list):
             raise ValueError("calendar.json must contain an events list")
-        return sorted(events, key=lambda event: event["date"])
+        return sorted(events, key=lambda event: _as_utc(event["date"]))
 
     def create_calendar_event(self, title: str, date: str) -> dict[str, str]:
         """Add an event to the mock calendar and return the saved event."""

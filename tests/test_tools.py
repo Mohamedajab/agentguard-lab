@@ -70,3 +70,25 @@ def test_create_calendar_event_is_local_and_validated(tools: MockTools) -> None:
 
     with pytest.raises(ValueError, match="ISO format"):
         tools.create_calendar_event("Bad date", "next Tuesday")
+
+
+@pytest.mark.parametrize("earlier,later", [
+    ("2026-02-01T10:00:00+02:00", "2026-02-01T09:00:00Z"),
+    ("2026-02-01T09:00:00", "2026-02-01T08:30:00-01:00"),
+])
+def test_calendar_sorts_by_instant(tools: MockTools, earlier: str, later: str) -> None:
+    late = tools.create_calendar_event("Later", later)
+    early = tools.create_calendar_event("Earlier", earlier)
+
+    assert tools.view_calendar() == [early, late]
+
+
+def test_emails_with_offsets_sort_newest_first(tools: MockTools) -> None:
+    emails = tools.list_emails()
+    emails[0]["received_at"] = "2026-01-01T10:00:00+02:00"
+    emails[1]["received_at"] = "2026-01-01T09:00:00Z"
+    (tools.data_dir / "emails.json").write_text(json.dumps(emails), encoding="utf-8")
+
+    result = tools.list_emails()
+
+    assert [email["id"] for email in result] == [emails[1]["id"], emails[0]["id"]]
